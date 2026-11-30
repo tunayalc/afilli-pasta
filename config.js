@@ -8,8 +8,8 @@
 // Kurulum adımları: SUPABASE_SETUP.md
 
 window.AFILLI_CONFIG = {
-  supabaseUrl: "",      // örn. "https://abcdxyz.supabase.co"
-  supabaseAnonKey: "",  // Project Settings → API → anon public key
+  supabaseUrl: "https://exgsoyzjufkjyknglrer.supabase.co",      // örn. "https://abcdxyz.supabase.co"
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV4Z3NveXpqdWZranlrbmdscmVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjE1MjUsImV4cCI6MjExMTYzNzUyNX0.V96hEg6Anof5ZwGrmXY5iNvJV2L6UZHF6ONGssUgJkc",  // Project Settings → API → anon public key
 
   // Her şubenin kendi sayfası, QR kodu, teması ve fiyat listesi var.
   // Boş bırakılan iletişim alanları menüde gösterilmez.

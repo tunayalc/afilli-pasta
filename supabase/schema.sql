@@ -52,6 +52,12 @@ create policy "menu write" on public.categories for all to authenticated using (
 create policy "menu read"  on public.products   for select using (true);
 create policy "menu write" on public.products   for all to authenticated using (true) with check (true);
 
+-- ---------- API izinleri ----------
+-- (Projede "Grant API access to new tables automatically" kapalıysa gereklidir.)
+grant usage on schema public to anon, authenticated;
+grant select on public.categories, public.products to anon, authenticated;
+grant insert, update, delete on public.categories, public.products to authenticated;
+
 -- ---------- Ürün görselleri ----------
 insert into storage.buckets (id, name, public)
 values ('product-images', 'product-images', true)

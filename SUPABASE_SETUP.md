@@ -1,4 +1,8 @@
-# Menüyü canlı yapmak (Supabase kurulumu, ~10 dakika)
+# Menüyü canlı yapmak (Supabase kurulumu)
+
+> **Durum (30.11.2026):** Proje `afilli-menu` (Frankfurt) kuruldu, şema ve iki şubenin
+> başlangıç menüsü yüklendi (`supabase/seed.sql`), yeni kayıtlar kapatıldı ve `config.js`
+> bağlandı. **Kalan tek adım: 2. bölümdeki yönetici kullanıcısını oluşturmak.**
 
 Şu an yönetim panelinde yapılan değişiklikler **yalnızca o cihazda** kalıyor; müşterinin
 QR ile açtığı menüye gitmiyor. Selahattin abinin "QR'ı yenileyince eski fiyatlar çıkıyor"
