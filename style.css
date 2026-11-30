@@ -1136,6 +1136,8 @@ mark {
 .admin-header-actions {
   display: flex;
   gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 /* ==================== BUTTONS STYLING ==================== */
@@ -1590,3 +1592,138 @@ mark {
 }
 
 
+
+/* ==================== ÇOK ŞUBELİ PANEL EKLERİ (2026-11) ==================== */
+.branch-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--border-radius-sm);
+  background: var(--card-bg);
+  border: 1px solid rgba(46, 22, 16, 0.18);
+  color: var(--text-dark);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.branch-picker select {
+  border: 0 !important;
+  background: rgba(46, 22, 16, 0.06) !important;
+  padding: 8px 12px !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  min-width: 170px;
+  width: auto !important;
+}
+
+.mode-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  border-radius: var(--border-radius-sm);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-dark);
+  border: 1px solid transparent;
+}
+.mode-banner > div { flex: 1 1 320px; }
+.mode-banner .admin-btn-primary { width: auto; margin: 0; white-space: nowrap; }
+.mode-banner--warn { background: #FFF4DE; border-color: #E9C98A; }
+.mode-banner--live { background: #E8F3E6; border-color: #A9CFA3; }
+.mode-banner--live i { color: #2F7A3A; }
+.mode-banner--error { background: #FBE6E3; border-color: #E2A59C; }
+
+.table-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.table-head-row .table-title { margin-bottom: 0 !important; display: flex; align-items: center; gap: 8px; }
+.delete-cat-btn {
+  background: transparent !important;
+  color: var(--text-dark) !important;
+  border: 1px solid rgba(46, 22, 16, 0.2) !important;
+  font-size: 0.8rem !important;
+  padding: 6px 12px !important;
+}
+.td-empty { text-align: center; color: var(--text-muted); padding: 30px !important; }
+.td-empty i { display: block; font-size: 1.5rem; margin-bottom: 8px; }
+.table-img--empty { display: grid; place-items: center; background: rgba(46, 22, 16, 0.06); color: var(--text-muted); }
+.admin-header-actions a.admin-btn-outline { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+
+/* ==================== PANEL: SADE & PROFESYONEL TEMA (2026-11) ==================== */
+.admin-body {
+  --card-bg: #FFFCF7;
+  --text-dark: #23150F;
+  --text-muted: #6B574A;
+  --accent-gold: #9A6629;
+  --admin-line: #E6DACA;
+  --admin-bg: #F5EFE6;
+  --font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--admin-bg) !important;
+  background-image: none !important;
+  color: var(--text-dark) !important;
+  font-family: var(--font-family) !important;
+}
+.admin-body .admin-login-card,
+.admin-body .stat-card,
+.admin-body .admin-table-container,
+.admin-body .admin-modal-content,
+.admin-body .admin-confirm-content,
+.admin-body .admin-header {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--admin-line) !important;
+  border-left: 1px solid var(--admin-line) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 2px rgba(35, 21, 15, 0.05), 0 6px 20px rgba(35, 21, 15, 0.06) !important;
+}
+.admin-body .admin-modal-content { border-left: 1px solid var(--admin-line) !important; }
+.admin-body .admin-brand h1,
+.admin-body .table-title,
+.admin-body .modal-title,
+.admin-body .login-header h2,
+.admin-body .admin-confirm-content h2 {
+  font-family: "Fraunces", Georgia, serif !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: -0.01em !important;
+}
+.admin-body .admin-brand h1 { font-size: 1.35rem !important; }
+.admin-body .admin-brand p { color: var(--text-muted) !important; font-weight: 500 !important; }
+.admin-body .form-group label { text-transform: none; letter-spacing: 0; font-size: 0.85rem; }
+
+.admin-body .admin-btn-primary,
+.admin-body .admin-btn-accent,
+.admin-body .admin-btn-outline,
+.admin-body .admin-btn-danger {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  border-radius: 12px !important;
+  padding: 11px 18px !important;
+  font-size: 0.92rem !important;
+  box-shadow: none !important;
+}
+.admin-body .admin-btn-primary { background: var(--text-dark) !important; color: #FFFCF7 !important; border-color: var(--text-dark) !important; }
+.admin-body .admin-btn-accent { background: var(--accent-gold) !important; color: #fff !important; border-color: var(--accent-gold) !important; }
+.admin-body #btn-add-category { background: transparent !important; color: var(--text-dark) !important; border: 1.5px solid rgba(35, 21, 15, 0.25) !important; }
+.admin-body .admin-btn-outline { border-width: 1.5px !important; border-color: rgba(35, 21, 15, 0.25) !important; }
+
+.admin-body .admin-table thead th {
+  background: #F3EADC !important;
+  color: var(--text-muted) !important;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.06em !important;
+}
+.admin-body .admin-table td { border-color: var(--admin-line) !important; }
+.admin-body .table-img { border-radius: 10px !important; border: 0 !important; }
+.admin-body .td-price { font-weight: 800; font-variant-numeric: tabular-nums; }
+.admin-body .badge-tag { background: #F2E4CD !important; color: #7C4F1C !important; border: 0 !important; }
+.admin-body .stat-card i { color: var(--accent-gold) !important; }
+.admin-body .login-logo { animation: none; }

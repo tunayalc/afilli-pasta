@@ -3,16 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CEO Yönetim Paneli | Afilli Pasta & Cafe</title>
+  <title>Menü Yönetimi · Afilli Pasta & Cafe</title>
   
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap">
+
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="../style.css?v=1.2">
+  <link rel="stylesheet" href="../style.css?v=20261130">
   
   <!-- Custom Favicon -->
-  <link rel="icon" type="image/jpeg" href="../images/favicon.jpg">
+  <link rel="icon" type="image/png" href="../images/brand/favicon-48.png">
 </head>
 <body class="admin-body">
 
@@ -21,10 +25,10 @@
     <div class="admin-login-card animate-fade-in">
       <div class="login-header">
         <div class="login-logo">
-          <img src="../images/favicon.jpg" alt="Afilli Cafe Logo" style="width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--accent-gold); box-shadow: 0 4px 10px rgba(0,0,0,0.15); object-fit: cover;">
+          <img src="../images/brand/logo.jpg" alt="Afilli Cafe Logo" style="width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--accent-gold); box-shadow: 0 4px 10px rgba(0,0,0,0.15); object-fit: cover;">
         </div>
         <h2>Afilli Cafe</h2>
-        <p>CEO Yönetici Girişi</p>
+        <p>Menü Yönetimi Girişi</p>
       </div>
       
       <form id="login-form" class="login-form">
@@ -59,13 +63,20 @@
     <!-- Admin Header -->
     <header class="admin-header">
       <div class="admin-brand">
-        <img src="../images/favicon.jpg" alt="Afilli Cafe Logo" style="width: 50px; height: 50px; border-radius: 50%; border: 2.5px solid var(--text-dark); box-shadow: 0 3px 6px rgba(0,0,0,0.12); object-fit: cover;">
+        <img src="../images/brand/logo.jpg" alt="Afilli Cafe Logo" style="width: 50px; height: 50px; border-radius: 50%; border: 2.5px solid var(--text-dark); box-shadow: 0 3px 6px rgba(0,0,0,0.12); object-fit: cover;">
         <div>
-          <h1>Afilli Cafe CEO</h1>
-          <p>Dijital Menü Yönetim Paneli</p>
+          <h1>Menü Yönetimi</h1>
+          <p>Fiyat, ürün ve kategori düzenleme</p>
         </div>
       </div>
       <div class="admin-header-actions">
+        <label class="branch-picker" for="branch-select">
+          <span>Şube</span>
+          <select id="branch-select" aria-label="Düzenlenen şube"></select>
+        </label>
+        <a class="admin-btn-outline" id="btn-view-menu" href="../" target="_blank" rel="noopener" title="Bu şubenin müşteri menüsünü aç">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Menüyü Gör
+        </a>
         <button class="admin-btn-accent" id="btn-add-product">
           <i class="fa-solid fa-plus"></i> Yeni Ürün Ekle
         </button>
@@ -81,6 +92,9 @@
     <!-- Main Content Area -->
     <main class="admin-main-content">
       
+      <!-- Bağlantı / yayın durumu -->
+      <section class="mode-banner hidden" id="mode-banner" role="status"></section>
+
       <!-- Stats Summary -->
       <section class="admin-stats-section">
         <div class="stat-card">
@@ -141,17 +155,17 @@
         <div class="form-row">
           <div class="form-group half">
             <label for="product-price">Fiyat (TL)</label>
-            <input type="number" id="product-price" required min="0" placeholder="Örn: 250">
+            <input type="number" id="product-price" required min="0" step="0.5" inputmode="decimal" placeholder="Örn: 250">
           </div>
           <div class="form-group half">
             <label for="product-tag">Özel Etiket (Opsiyonel)</label>
             <select id="product-tag">
               <option value="">Yok</option>
-              <option value="✨ Çok Satan">✨ Çok Satan</option>
-              <option value="✨ İmza Lezzet">✨ İmza Lezzet</option>
-              <option value="✨ Yeni">✨ Yeni</option>
-              <option value="✨ Ev Yapımı">✨ Ev Yapımı</option>
-              <option value="✨ Popüler">✨ Popüler</option>
+              <option value="Çok Satan">Çok Satan</option>
+              <option value="İmza Lezzet">İmza Lezzet</option>
+              <option value="Yeni">Yeni</option>
+              <option value="Ev Yapımı">Ev Yapımı</option>
+              <option value="Popüler">Popüler</option>
             </select>
           </div>
         </div>
@@ -173,7 +187,7 @@
               <button type="button" class="admin-btn-outline" id="btn-trigger-upload">
                 <i class="fa-solid fa-cloud-arrow-up"></i> Görsel Seç
               </button>
-              <p class="upload-tip">Maksimum Boyut: 3MB (PNG, JPG, WEBP)</p>
+              <p class="upload-tip">Telefon fotoğrafı olabilir; otomatik olarak küçültülür ve kare kırpılır.</p>
             </div>
           </div>
         </div>
@@ -235,10 +249,14 @@
     </div>
   </div>
 
+  <!-- Ayarlar ve ortak menü verisi -->
+  <script src="../config.js?v=20261130"></script>
+  <script src="../menu-data.js?v=20261130"></script>
+
   <!-- Supabase Library -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+
   <!-- Admin Script Logic -->
-  <script src="../admin.js?v=1.2"></script>
+  <script src="../admin.js?v=20261130"></script>
 </body>
 </html>

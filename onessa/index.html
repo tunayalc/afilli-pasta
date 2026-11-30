@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr" data-branch="onessa">
+<head>
+  <base href="../">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3B5C44">
+  <title>Onessa Patisserie · Menü</title>
+  <meta name="description" content="Onessa Patisserie dijital menüsü: el yapımı tatlılar, pastalar, kahveler ve soğuk içecekler. Güncel fiyatlar.">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Onessa Patisserie · Menü">
+  <meta property="og:description" content="El yapımı tatlılar, pastalar ve kahveler. Güncel menü ve fiyatlar.">
+  <meta property="og:image" content="https://afillipasta.com/images/menu/cafe_cover_design.jpg">
+  <meta property="og:url" content="https://afillipasta.com/onessa/">
+
+  <link rel="icon" type="image/png" href="images/brand/favicon-48.png">
+  <link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Great+Vibes&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preload" as="image" href="images/menu/cafe_cover_design.jpg" fetchpriority="high">
+  <link rel="stylesheet" href="menu.css?v=20261130">
+
+  <script>window.AFILLI_BRANCH = "onessa";</script>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <img class="hero-cover" id="hero-cover" src="images/menu/cafe_cover_design.jpg" alt="" width="800" height="800" fetchpriority="high">
+      <div class="hero-shade"></div>
+      <div class="hero-actions">
+        <button class="icon-btn" id="info-btn" type="button" aria-label="İletişim ve adres"><i class="fa-solid fa-location-dot"></i></button>
+        <button class="icon-btn" id="qr-btn" type="button" aria-label="Menü QR kodu"><i class="fa-solid fa-qrcode"></i></button>
+      </div>
+    </header>
+
+    <section class="brand">
+      <div class="brand-logo" id="brand-logo" aria-hidden="true"></div>
+      <h1 class="brand-name" id="brand-name">Onessa Patisserie</h1>
+      <p class="brand-tagline" id="brand-tagline"></p>
+      <div class="brand-meta" id="brand-meta"></div>
+    </section>
+
+    <div class="sticky-bar" id="sticky-bar">
+      <label class="search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" id="search-input" placeholder="Menüde ara…" autocomplete="off" enterkeyhint="search" aria-label="Menüde ara">
+        <button type="button" class="search-clear" id="search-clear" aria-label="Aramayı temizle"><i class="fa-solid fa-xmark"></i></button>
+      </label>
+      <nav class="cat-nav" id="cat-nav" aria-label="Kategoriler"></nav>
+    </div>
+
+    <main class="menu" id="menu" aria-live="polite"></main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+  </div>
+
+  <nav class="action-bar" id="action-bar" aria-label="Hızlı erişim"></nav>
+
+  <!-- Alt sayfalar (bottom sheet) -->
+  <div class="sheet" id="product-sheet" role="dialog" aria-modal="true" aria-labelledby="product-sheet-title" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel sheet-panel--product">
+      <button class="sheet-close" type="button" data-close aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+      <div id="product-sheet-body"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="info-sheet" role="dialog" aria-modal="true" aria-labelledby="info-sheet-title" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <button class="sheet-close" type="button" data-close aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+      <h2 class="sheet-title" id="info-sheet-title">İletişim & Adres</h2>
+      <div id="info-sheet-body"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="qr-sheet" role="dialog" aria-modal="true" aria-labelledby="qr-sheet-title" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <button class="sheet-close" type="button" data-close aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+      <h2 class="sheet-title" id="qr-sheet-title">Menü QR Kodu</h2>
+      <div id="qr-sheet-body"></div>
+    </div>
+  </div>
+
+  <script src="config.js?v=20261130"></script>
+  <script src="menu-data.js?v=20261130"></script>
+  <script src="app.js?v=20261130"></script>
+</body>
+</html>

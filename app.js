@@ -1,636 +1,431 @@
-// Afilli Pasta & Cafe - Premium Digital QR Menu Database and Logic (With Curated Images)
+// Afilli Pasta & Cafe — müşteri QR menüsü
+// Veri sırası: Supabase (bağlıysa, her açılışta taze) → son başarılı bulut kopyası
+// (yalnızca çevrimdışıyken) → menu-data.js içindeki yayınlanmış menü.
+// Yönetim panelinin tarayıcıya kaydettiği taslaklar müşteri menüsünü ETKİLEMEZ;
+// böylece "bende yeni fiyat, QR'da eski fiyat" tutarsızlığı oluşmaz.
 
-// ==================== DATABASE CONFIGURATION ====================
-const SUPABASE_URL = "YOUR_SUPABASE_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+(function () {
+  "use strict";
 
-let supabaseClient = null;
-let isLiveDatabase = false;
+  const S = window.AfilliShared;
+  const CFG = window.AFILLI_CONFIG || {};
+  const branchId = S.getBranchId();
+  const branch = S.getBranch(branchId);
+  const CACHE_KEY = "afilli_menu_cloud_cache_v2_" + branchId;
+  const SUPABASE_SDK = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
+  const FETCH_TIMEOUT_MS = 6000;
 
-if (SUPABASE_URL !== "YOUR_SUPABASE_URL" && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY") {
-  try {
-    supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    isLiveDatabase = true;
-  } catch (e) {
-    console.error("Supabase init failed. Operating in cache mode.", e);
-  }
-}
+  const state = { categories: [], products: [], query: "" };
+  const $ = (sel) => document.querySelector(sel);
+  const esc = S.escapeHtml;
 
-let products = [
-  // ==================== TATLI & PASTALAR ====================
-  {
-    id: "t1",
-    name: "San Sebastian",
-    category: "tatli",
-    description: "Eşsiz akışkan kıvamı ve nefis fırın yanığı lezzetiyle, Belçika çikolatası eşliğinde sunulur.",
-    price: 280,
-    tag: "✨ Çok Satan",
-    image: "images/san_sebastian.png"
-  },
-  {
-    id: "t2",
-    name: "Waffle",
-    category: "tatli",
-    description: "Taze çilek, muz ve bol Belçika çikolatası ile hazırlanan çıtır lezzet şöleni.",
-    price: 250,
-    tag: null,
-    image: "images/waffle.png"
-  },
-  {
-    id: "t3",
-    name: "Tiramisu",
-    category: "tatli",
-    description: "Orijinal İtalyan espressosu ile ıslatılmış savoyer bisküvileri ve özel mascarpone kreması dokusuyla.",
-    price: 250,
-    tag: "✨ İmza Lezzet",
-    image: "images/tiramisu.png"
-  },
-  {
-    id: "t4",
-    name: "İbiza",
-    category: "tatli",
-    description: "Taze çilek ve muzlu, bisküvi tabanlı hafif ve özel rulo pasta sunumuyla.",
-    price: 250,
-    tag: null,
-    image: "images/ibiza.png"
-  },
-  {
-    id: "t5",
-    name: "Trileçe",
-    category: "tatli",
-    description: "Karamel, frambuaz veya Lotus seçenekleriyle sunulan, üç farklı sütle ıslatılmış hafif sütlü tatlı.",
-    price: 150,
-    tag: null,
-    image: "images/trilece.png"
-  },
-  {
-    id: "t6",
-    name: "Magnolia",
-    category: "tatli",
-    description: "Muzlu, çilekli veya Oreolu seçenekleriyle, taze ev yapımı pastacı kreması katmanları ve çıtır bisküvi.",
-    price: 180,
-    tag: "✨ Çok Satan",
-    image: "images/magnolia.png"
-  },
-  {
-    id: "t7",
-    name: "Supangle",
-    category: "tatli",
-    description: "Yoğun bitter çikolatalı ve kek tabanlı, geleneksel Türk tatlısı lezzeti.",
-    price: 150,
-    tag: null,
-    image: "images/supangle.png"
-  },
-  {
-    id: "t8",
-    name: "Profiterol",
-    category: "tatli",
-    description: "İçi özel pastacı kreması dolgulu şu hamurları, üzerinde enfes ılık Belçika çikolatası sosuyla.",
-    price: 150,
-    tag: null,
-    image: "images/profiterol.png"
-  },
-  {
-    id: "t9",
-    name: "Sütlaç",
-    category: "tatli",
-    description: "Taş fırında fırınlanmış, üzeri nar gibi kızarmış geleneksel hafif sütlü tatlı.",
-    price: 150,
-    tag: null,
-    image: "images/sutlac.png"
-  },
-  {
-    id: "t10",
-    name: "Spoonful",
-    category: "tatli",
-    description: "Kaşık kaşık mutluluk veren, sıcak servis edilen akışkan yoğun çikolata dolgulu gurme tatlı.",
-    price: 250,
-    tag: "✨ Yeni",
-    image: "images/spoonful.png"
-  },
-  {
-    id: "t11",
-    name: "Ekler (4 Adet)",
-    category: "tatli",
-    description: "Çikolatalı veya meyveli seçenekleriyle, çıtır çıtır şu hamuru arası enfes krema dolgusu.",
-    price: 180,
-    tag: null,
-    image: "images/ekler.png"
-  },
-  {
-    id: "t12",
-    name: "Kurabiye (150gr)",
-    category: "tatli",
-    description: "Günlük taze hazırlanan, tereyağlı tatlı ve tuzlu butik kurabiye çeşitleri.",
-    price: 120,
-    tag: null,
-    image: "images/kurabiye.png"
-  },
-  {
-    id: "t13",
-    name: "Markiz",
-    category: "tatli",
-    description: "Çilekli veya çikolatalı, ağızda eriyen kıvamı ile özel porsiyonluk tasarım lezzet.",
-    price: 100,
-    tag: null,
-    image: "images/markiz.png"
-  },
-  {
-    id: "t14",
-    name: "İzmir Bomba",
-    category: "tatli",
-    description: "İncecik çıtır hamur içerisinde fırından yeni çıkmış, akışkan sıcak çikolata bombası.",
-    price: 80,
-    tag: null,
-    image: "images/izmir_bomba.png"
-  },
-  {
-    id: "t15",
-    name: "Malaga",
-    category: "tatli",
-    description: "Taze bütün muz ve nefis krema dolgusu üzerine bol sütlü çikolata kaplamalı ve fıstıklı imza pasta.",
-    price: 250,
-    tag: null,
-    image: "images/malaga.png"
-  },
+  document.addEventListener("DOMContentLoaded", init);
 
-  // ==================== İÇECEKLER ====================
-  {
-    id: "i1",
-    name: "Türk Kahvesi",
-    category: "icecek",
-    description: "Geleneksel bakır cezvede pişirilmiş, lokum ve su eşliğinde sunulan taze çekilmiş kahve keyfi.",
-    price: 100,
-    tag: null,
-    image: "images/turk_kahvesi.png"
-  },
-  {
-    id: "i2",
-    name: "Menengiç Kahvesi",
-    category: "icecek",
-    description: "Kafeinsiz, yabani antep fıstığı (çitlembik) ağacı meyvelerinden üretilen aromatik ve sütlü lezzet.",
-    price: 100,
-    tag: null,
-    image: "images/menengic_kahvesi.png"
-  },
-  {
-    id: "i3",
-    name: "Dibek Kahvesi",
-    category: "icecek",
-    description: "Havanda dövülerek hazırlanan, kakule ve çeşitli bitki karışımlarıyla zenginleştirilmiş yumuşak içimli kahve.",
-    price: 100,
-    tag: null,
-    image: "images/dibek_kahvesi.png"
-  },
-  {
-    id: "i4",
-    name: "Americano",
-    category: "icecek",
-    description: "Double espresso şotunun sıcak su ile buluşması. İsteğe göre sıcak veya buzlu (soğuk) servis edilir.",
-    price: 120,
-    tag: null,
-    image: "images/americano.png"
-  },
-  {
-    id: "i5",
-    name: "Mocha",
-    category: "icecek",
-    description: "Yoğun espresso, kadifemsi süt köpüğü ve eritilmiş enfes Belçika çikolatasının eşsiz uyumu.",
-    price: 150,
-    tag: "✨ Popüler",
-    image: "images/mocha.png"
-  },
-  {
-    id: "i6",
-    name: "Cafe Latte",
-    category: "icecek",
-    description: "Tek şot espresso üzerine eklenen bol kadifemsi sıcak süt ve süt köpüğü. Sıcak veya soğuk tercih edilebilir.",
-    price: 150,
-    tag: null,
-    image: "images/cafe_latte.png"
-  },
-  {
-    id: "i7",
-    name: "Espresso",
-    category: "icecek",
-    description: "İnce öğütülmüş kahve çekirdeklerinden yüksek basınçla demlenen yoğun ve zengin kremalı İtalyan klasiği.",
-    price: 100,
-    tag: null,
-    image: "images/espresso.png"
-  },
-  {
-    id: "i8",
-    name: "Taze Çay",
-    category: "icecek",
-    description: "Doğu Karadeniz'in seçkin yapraklarından harmanlanmış, tavşan kanı demlenmiş geleneksel lezzet.",
-    price: 30,
-    tag: null,
-    image: "images/taze_cay.png"
-  },
-  {
-    id: "i9",
-    name: "Oralet",
-    category: "icecek",
-    description: "Kivi, portakal veya karadut aromalı seçenekleriyle nostaljik, meyve aromalı sıcak içecek keyfi.",
-    price: 30,
-    tag: null,
-    image: "images/oralet.png"
-  },
-  {
-    id: "i10",
-    name: "Su",
-    category: "icecek",
-    description: "Ferahlatıcı, berrak ve soğuk doğal kaynak suyu.",
-    price: 20,
-    tag: null,
-    image: "images/su.png"
-  },
-  {
-    id: "i11",
-    name: "Kutu Kola / Fanta",
-    category: "icecek",
-    description: "Buzlu bardak ve limon dilimi eşliğinde soğuk kutu içecek seçenekleri.",
-    price: 100,
-    tag: null,
-    image: "images/kutu_kola_fanta.png"
-  },
-  {
-    id: "i12",
-    name: "Lipton Ice Tea",
-    category: "icecek",
-    description: "Şeftali, limon veya mango aromalı serinletici, meyveli soğuk çay keyfi.",
-    price: 100,
-    tag: null,
-    image: "images/lipton_ice_tea.png"
-  },
-  {
-    id: "i13",
-    name: "Maden Suyu (Soda)",
-    category: "icecek",
-    description: "Sade doğal maden suyu veya karadut, limon, elma gibi zengin meyve aromalı soda seçenekleri.",
-    price: 30,
-    tag: null,
-    image: "images/maden_suyu.png"
-  },
-  {
-    id: "i14",
-    name: "Limonata",
-    category: "icecek",
-    description: "Taze sıkılmış nane yapraklı ev yapımı limonata veya ferahlatıcı karadut özlü özel soğuk limonata.",
-    price: 100,
-    tag: "✨ Ev Yapımı",
-    image: "images/limonata.png"
-  }
-];
+  async function init() {
+    applyBranding();
+    renderActionBar();
+    renderFooter();
+    setupSearch();
+    setupSheets();
 
-let currentCategory = "tatli";
-let searchQuery = "";
-
-// Dynamic Categories
-const defaultCategories = [
-  { id: "tatli", name: "Tatlı & Pastalar", icon: "🍰" },
-  { id: "icecek", name: "İçecekler", icon: "☕" }
-];
-let categoriesList = [];
-
-function loadCategories() {
-  const localCats = localStorage.getItem("afilli_menu_categories");
-  if (localCats) {
-    try {
-      categoriesList = JSON.parse(localCats);
-    } catch (e) {
-      console.error("Failed to parse categories, using default.", e);
-      categoriesList = [...defaultCategories];
+    const cloudConfigured = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+    if (!cloudConfigured) {
+      render(S.getDefaultMenu(branchId));
+      return;
     }
-  } else {
-    categoriesList = [...defaultCategories];
-    localStorage.setItem("afilli_menu_categories", JSON.stringify(categoriesList));
-  }
-}
 
-function renderCategories() {
-  const container = document.querySelector(".tabs-container");
-  if (!container) return;
-
-  container.innerHTML = "";
-
-  categoriesList.forEach(cat => {
-    const btn = document.createElement("button");
-    btn.className = `menu-tab ${cat.id === currentCategory ? "active" : ""}`;
-    btn.dataset.category = cat.id;
-    btn.id = `tab-${cat.id}`;
-    btn.innerHTML = `<span>${cat.icon}</span> ${cat.name.toUpperCase()}`;
-
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".menu-tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
-      currentCategory = cat.id;
-      renderProducts();
-    });
-
-    container.appendChild(btn);
-  });
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  initMenu();
-  setupEventListeners();
-});
-
-async function initMenu() {
-  loadCategories();
-  
-  if (categoriesList.length > 0 && !categoriesList.find(c => c.id === currentCategory)) {
-    currentCategory = categoriesList[0].id;
-  }
-  
-  renderCategories();
-
-  // 1. First render using local fallback dataset (instant load)
-  // Check if there are local modifications in LocalStorage (for local CEO Panel testing)
-  const localData = localStorage.getItem("afilli_menu_products");
-  if (localData) {
+    renderSkeleton();
     try {
-      const parsed = JSON.parse(localData);
-      if (parsed && parsed.length > 0) {
-        products = parsed;
-      }
-    } catch (e) {
-      console.error("Local data parsing failed, using fallback.", e);
+      const menu = await withTimeout(fetchCloudMenu(), FETCH_TIMEOUT_MS);
+      writeCache(menu);
+      render(menu);
+    } catch (err) {
+      console.warn("Bulut menüsü alınamadı, yedek kullanılıyor:", err);
+      render(readCache() || S.getDefaultMenu(branchId));
     }
   }
-  renderProducts();
 
-  // 2. If Supabase is active, fetch real-time cloud data
-  if (isLiveDatabase && supabaseClient) {
+  // ---------------- Veri ----------------
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      if (window.supabase) return resolve();
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("SDK yüklenemedi"));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function fetchCloudMenu() {
+    await loadScript(SUPABASE_SDK);
+    const client = S.createClient();
+    if (!client) throw new Error("Supabase istemcisi yok");
+
+    const [cats, prods] = await Promise.all([
+      client.from("categories").select("*").eq("branch", branchId).order("sort_order", { ascending: true }),
+      client.from("products").select("*").eq("branch", branchId).order("sort_order", { ascending: true }).order("created_at", { ascending: true })
+    ]);
+    if (cats.error) throw cats.error;
+    if (prods.error) throw prods.error;
+
+    const categories = (cats.data && cats.data.length) ? cats.data : S.getDefaultMenu(branchId).categories;
+    const products = (prods.data || []).filter(p => p.is_available !== false);
+    return { categories, products };
+  }
+
+  function withTimeout(promise, ms) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("zaman aşımı")), ms))
+    ]);
+  }
+
+  function readCache() {
     try {
-      const { data, error } = await supabaseClient
-        .from("products")
-        .select("*")
-        .order("created_at", { ascending: true });
-
-      if (error) {
-        console.error("Supabase fetch failed, operating in cache mode.", error);
-      } else if (data && data.length > 0) {
-        // Overwrite active products list with live cloud database
-        products = data;
-        renderProducts();
-      }
-    } catch (e) {
-      console.error("Supabase request error, using cached data.", e);
-    }
-  }
-}
-
-function setupEventListeners() {
-
-  // Search input
-  const searchInput = document.getElementById("search-input");
-  const clearBtn = document.getElementById("clear-search");
-  
-  if (searchInput) {
-    searchInput.addEventListener("input", (e) => {
-      searchQuery = e.target.value.toLowerCase().trim();
-      if (searchQuery.length > 0) {
-        clearBtn.classList.add("visible");
-      } else {
-        clearBtn.classList.remove("visible");
-      }
-      renderProducts();
-    });
+      const raw = localStorage.getItem(CACHE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
   }
 
-  if (clearBtn) {
-    clearBtn.addEventListener("click", () => {
-      searchInput.value = "";
-      searchQuery = "";
-      clearBtn.classList.remove("visible");
-      renderProducts();
-      searchInput.focus();
-    });
+  function writeCache(menu) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(menu)); } catch (e) { /* kota / gizli mod */ }
   }
 
-  // Modals
-  setupModal("contact-btn", "contact-modal", "close-contact");
-  setupModal("direction-btn", "direction-modal", "close-direction");
-  setupModal("qr-nav-btn", "qr-modal", "close-qr");
-  setupModal("qr-view-btn", "qr-modal", "close-qr");
+  // ---------------- Marka ----------------
+  function applyBranding() {
+    document.documentElement.dataset.branch = branch.theme || branchId;
+    document.title = branch.name + " · Menü";
 
-  // Simple feedback for hamburger menu
-  const menuToggle = document.getElementById("menu-toggle");
-  const sidebar = document.getElementById("sidebar");
-  const sidebarClose = document.getElementById("close-sidebar");
+    const cover = $("#hero-cover");
+    if (cover && branch.cover) cover.src = branch.cover;
 
-  if (menuToggle && sidebar) {
-    menuToggle.addEventListener("click", () => {
-      sidebar.classList.add("active");
-    });
-  }
+    $("#brand-name").textContent = branch.name;
+    // "Patisserie" gibi yabancı kelimeler "PATİSSERİE" olmasın diye İngilizce büyük harf
+    $("#brand-tagline").textContent = (branch.tagline || "").toLocaleUpperCase("en-US");
 
-  if (sidebarClose && sidebar) {
-    sidebarClose.addEventListener("click", () => {
-      sidebar.classList.remove("active");
-    });
-  }
-
-  // Close sidebar on clicking any link inside
-  const sidebarLinks = document.querySelectorAll(".sidebar-link");
-  sidebarLinks.forEach(link => {
-    link.addEventListener("click", () => {
-      sidebar.classList.remove("active");
-    });
-  });
-}
-
-function setupModal(triggerId, modalId, closeId) {
-  const trigger = document.getElementById(triggerId);
-  const modal = document.getElementById(modalId);
-  const close = document.getElementById(closeId);
-
-  if (trigger && modal && close) {
-    trigger.addEventListener("click", (e) => {
-      e.preventDefault();
-      modal.classList.add("active");
-      document.body.style.overflow = "hidden"; // Prevent background scroll
-    });
-
-    close.addEventListener("click", () => {
-      modal.classList.remove("active");
-      document.body.style.overflow = ""; // Restore background scroll
-    });
-
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) {
-        modal.classList.remove("active");
-        document.body.style.overflow = "";
-      }
-    });
-  }
-}
-
-function renderProducts() {
-  const container = document.getElementById("products-feed");
-  if (!container) return;
-
-  container.innerHTML = "";
-
-  // Filter products by category and search query
-  let filtered = products;
-
-  if (searchQuery) {
-    filtered = products.filter(p => 
-      p.name.toLowerCase().includes(searchQuery) || 
-      p.description.toLowerCase().includes(searchQuery)
-    );
-  } else {
-    filtered = products.filter(p => p.category === currentCategory);
-  }
-
-  if (filtered.length === 0) {
-    container.innerHTML = `
-      <div class="no-results animate-fade-in">
-        <div class="no-results-icon">🔍</div>
-        <h3>Sonuç Bulunamadı</h3>
-        <p>"${searchQuery}" aramasına uygun ürün bulamadık. Lütfen farklı kelimeler deneyin.</p>
-      </div>
-    `;
-    return;
-  }
-
-  // Group by category if searching globally
-  if (searchQuery) {
-    const searchCategories = {};
-    categoriesList.forEach(c => {
-      searchCategories[c.id] = { name: `${c.icon} ${c.name}`, items: [] };
-    });
-
-    filtered.forEach(p => {
-      if (searchCategories[p.category]) {
-        searchCategories[p.category].items.push(p);
-      } else {
-        if (!searchCategories["other"]) {
-          searchCategories["other"] = { name: "✨ Diğer Ürünler", items: [] };
-        }
-        searchCategories["other"].items.push(p);
-      }
-    });
-
-    Object.keys(searchCategories).forEach(catKey => {
-      const cat = searchCategories[catKey];
-      if (cat.items.length > 0) {
-        const header = document.createElement("div");
-        header.className = "search-category-header";
-        header.innerText = cat.name;
-        container.appendChild(header);
-
-        cat.items.forEach(p => {
-          container.appendChild(createProductCard(p));
-        });
-      }
-    });
-  } else {
-    // Standard rendering
-    filtered.forEach(p => {
-      container.appendChild(createProductCard(p));
-    });
-  }
-}
-
-function createProductCard(product) {
-  const card = document.createElement("div");
-  card.className = "product-card animate-fade-in";
-  card.dataset.id = product.id;
-
-  const tagHtml = product.tag 
-    ? `<div class="product-tag"><span class="tag-badge">${product.tag}</span></div>` 
-    : "";
-
-  card.innerHTML = `
-    <div class="product-info">
-      ${tagHtml}
-      <h3 class="product-title">${highlightText(product.name, searchQuery)}</h3>
-      <p class="product-description">${highlightText(product.description, searchQuery)}</p>
-      <div class="product-price">${product.price} TL</div>
-    </div>
-    <div class="product-image-container">
-      <div class="image-skeleton"></div>
-      <img 
-        src="${product.image}" 
-        alt="${product.name}" 
-        class="product-image" 
-        loading="lazy"
-        onload="this.previousElementSibling.classList.add('fade-out'); this.classList.add('loaded');"
-      >
-    </div>
-  `;
-
-  // Add click to open details modal
-  card.addEventListener("click", () => {
-    openProductDetails(product);
-  });
-
-  return card;
-}
-
-function highlightText(text, search) {
-  if (!search) return text;
-  const regex = new RegExp(`(${escapeRegExp(search)})`, "gi");
-  return text.replace(regex, "<mark>$1</mark>");
-}
-
-function escapeRegExp(string) {
-  return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-// Interactive Details Modal
-function openProductDetails(product) {
-  const modal = document.getElementById("details-modal");
-  const modalBody = document.getElementById("details-modal-body");
-  
-  if (!modal || !modalBody) return;
-
-  const tagHtml = product.tag 
-    ? `<span class="detail-tag-badge">${product.tag}</span>` 
-    : "";
-
-  modalBody.innerHTML = `
-    <div class="detail-hero">
-      <div class="image-skeleton"></div>
-      <img 
-        src="${product.image}" 
-        alt="${product.name}" 
-        class="detail-image" 
-        onload="this.previousElementSibling.classList.add('fade-out');"
-      >
-    </div>
-    <div class="detail-content">
-      <div class="detail-header">
-        <h2 class="detail-title">${product.name}</h2>
-        ${tagHtml}
-      </div>
-      <p class="detail-description">${product.description}</p>
-      <div class="detail-footer">
-        <div class="detail-price-label">Fiyat</div>
-        <div class="detail-price-value">${product.price} TL</div>
-      </div>
-    </div>
-  `;
-
-  modal.classList.add("active");
-  document.body.style.overflow = "hidden";
-
-  const closeBtn = document.getElementById("close-details");
-  if (closeBtn) {
-    closeBtn.onclick = () => {
-      modal.classList.remove("active");
-      document.body.style.overflow = "";
+    const logoEl = $("#brand-logo");
+    const textLogo = () => {
+      logoEl.classList.add("brand-logo--text");
+      logoEl.innerHTML = `<span>${esc(branch.shortName || branch.name)}</span>`;
     };
+    if (branch.logo) {
+      const img = new Image();
+      img.alt = "";
+      img.onload = () => { logoEl.innerHTML = ""; logoEl.appendChild(img); };
+      img.onerror = textLogo;
+      img.src = branch.logo;
+    } else {
+      textLogo();
+    }
+
+    const meta = [];
+    if (branch.addressLines && branch.addressLines.length) {
+      meta.push(`<span><i class="fa-solid fa-location-dot"></i>${esc(branch.addressLines[0].split(",")[0])}</span>`);
+    }
+    if (branch.instagram) {
+      meta.push(`<a href="https://instagram.com/${encodeURIComponent(branch.instagram)}" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i>@${esc(branch.instagram)}</a>`);
+    }
+    $("#brand-meta").innerHTML = meta.join("");
+
+    if (!hasContactInfo()) $("#info-btn").hidden = true;
   }
 
-  modal.onclick = (e) => {
-    if (e.target === modal) {
-      modal.classList.remove("active");
-      document.body.style.overflow = "";
+  function hasContactInfo() {
+    return !!(branch.phoneIntl || branch.mapsUrl || branch.instagram || (branch.addressLines && branch.addressLines.length));
+  }
+
+  function renderActionBar() {
+    const bar = $("#action-bar");
+    const items = [];
+    if (branch.mapsUrl) items.push(`<a class="action" href="${esc(branch.mapsUrl)}" target="_blank" rel="noopener"><i class="fa-solid fa-diamond-turn-right"></i><span>Yol Tarifi</span></a>`);
+    if (branch.phoneIntl) items.push(`<a class="action" href="tel:+${esc(branch.phoneIntl)}"><i class="fa-solid fa-phone"></i><span>Ara</span></a>`);
+    if (branch.phoneIntl) items.push(`<a class="action action--primary" href="https://wa.me/${esc(branch.phoneIntl)}?text=${encodeURIComponent("Merhaba, dijital menünüz üzerinden ulaşıyorum.")}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span></a>`);
+    if (!items.length) { bar.remove(); document.body.classList.add("no-action-bar"); return; }
+    bar.innerHTML = items.join("");
+  }
+
+  function renderFooter() {
+    const year = new Date().getFullYear();
+    const lines = [];
+    if (branch.addressLines && branch.addressLines.length) lines.push(branch.addressLines.map(esc).join("<br>"));
+    if (branch.phoneDisplay) lines.push(`<a href="tel:+${esc(branch.phoneIntl)}">${esc(branch.phoneDisplay)}</a>`);
+    $("#site-footer").innerHTML = `
+      <div class="footer-name">${esc(branch.name)}</div>
+      ${lines.map(l => `<p>${l}</p>`).join("")}
+      <p class="footer-note">Fiyatlara KDV dahildir. Alerjen bilgisi için lütfen personelimize danışın.</p>
+      <p class="footer-copy">© ${year} ${esc(branch.name)}</p>`;
+  }
+
+  // ---------------- Menü çizimi ----------------
+  function renderSkeleton() {
+    const rows = Array.from({ length: 5 }).map(() => `
+      <li class="item item--skeleton" aria-hidden="true">
+        <div class="item-body"><span class="sk sk-title"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span><span class="sk sk-price"></span></div>
+        <div class="item-media"></div>
+      </li>`).join("");
+    $("#menu").innerHTML = `<section class="menu-section"><ul class="item-list">${rows}</ul></section>`;
+  }
+
+  function render(menu) {
+    state.categories = (menu.categories || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+    state.products = (menu.products || []).map(p => ({
+      ...p,
+      image: S.normalizeImage(p.image),
+      tag: S.cleanTag(p.tag)
+    }));
+    renderCategoryNav();
+    renderMenu();
+  }
+
+  function categoriesWithProducts() {
+    const known = new Set(state.categories.map(c => c.id));
+    const cats = state.categories.filter(c => state.products.some(p => p.category === c.id));
+    if (state.products.some(p => !known.has(p.category))) {
+      cats.push({ id: "__diger", name: "Diğer", icon: "✨" });
     }
-  };
-}
+    return cats;
+  }
+
+  function productsOf(catId) {
+    const known = new Set(state.categories.map(c => c.id));
+    return state.products.filter(p => catId === "__diger" ? !known.has(p.category) : p.category === catId);
+  }
+
+  function renderCategoryNav() {
+    const nav = $("#cat-nav");
+    nav.innerHTML = categoriesWithProducts().map((c, i) => `
+      <button type="button" class="cat-chip${i === 0 ? " is-active" : ""}" data-target="cat-${esc(c.id)}">
+        <span class="cat-chip-icon" aria-hidden="true">${esc(c.icon || "")}</span>${esc(c.name)}
+      </button>`).join("");
+
+    nav.querySelectorAll(".cat-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.query) clearSearch();
+        const target = document.getElementById(btn.dataset.target);
+        if (!target) return;
+        const offset = $("#sticky-bar").offsetHeight + 8;
+        const top = target.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        setActiveChip(btn.dataset.target);
+      });
+    });
+  }
+
+  function setActiveChip(targetId) {
+    const nav = $("#cat-nav");
+    nav.querySelectorAll(".cat-chip").forEach(b => {
+      const on = b.dataset.target === targetId;
+      b.classList.toggle("is-active", on);
+      if (on) {
+        const left = b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2;
+        nav.scrollTo({ left, behavior: "smooth" });
+      }
+    });
+  }
+
+  let spy = null;
+  function setupScrollSpy() {
+    if (spy) spy.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    const offset = $("#sticky-bar").offsetHeight + 12;
+    spy = new IntersectionObserver(entries => {
+      const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible.length && !state.query) setActiveChip(visible[0].target.id);
+    }, { rootMargin: `-${offset}px 0px -60% 0px`, threshold: 0 });
+    document.querySelectorAll(".menu-section[id]").forEach(s => spy.observe(s));
+  }
+
+  function normalizeForSearch(s) {
+    return String(s || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
+  }
+
+  function highlight(text) {
+    const safe = esc(text);
+    if (!state.query) return safe;
+    // Türkçe karakter duyarsız eşleşmeyi orijinal metin üzerinde işaretle
+    const plain = normalizeForSearch(text);
+    const q = normalizeForSearch(state.query);
+    const idx = plain.indexOf(q);
+    if (idx < 0 || plain.length !== String(text).length) return safe;
+    const raw = String(text);
+    return esc(raw.slice(0, idx)) + "<mark>" + esc(raw.slice(idx, idx + q.length)) + "</mark>" + esc(raw.slice(idx + q.length));
+  }
+
+  function matches(p) {
+    if (!state.query) return true;
+    const q = normalizeForSearch(state.query);
+    return normalizeForSearch(p.name).includes(q) || normalizeForSearch(p.description).includes(q);
+  }
+
+  function renderMenu() {
+    const menuEl = $("#menu");
+    let eagerLeft = 4;
+    let total = 0;
+
+    const html = categoriesWithProducts().map(cat => {
+      const items = productsOf(cat.id).filter(matches);
+      if (!items.length) return "";
+      total += items.length;
+      const rows = items.map(p => {
+        const eager = eagerLeft-- > 0;
+        return `
+        <li>
+          <button type="button" class="item" data-id="${esc(p.id)}">
+            <div class="item-body">
+              ${p.tag ? `<span class="item-tag">${esc(p.tag)}</span>` : ""}
+              <h3 class="item-name">${highlight(p.name)}</h3>
+              ${p.description ? `<p class="item-desc">${highlight(p.description)}</p>` : ""}
+              <span class="item-price">${esc(S.formatPrice(p.price))}</span>
+            </div>
+            <div class="item-media">
+              ${p.image ? `<img src="${esc(S.thumbFor(p.image))}" alt="" width="256" height="256" decoding="async" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} onload="this.parentNode.classList.add('is-loaded')" onerror="this.remove()">` : ""}
+            </div>
+          </button>
+        </li>`;
+      }).join("");
+
+      return `
+        <section class="menu-section" id="cat-${esc(cat.id)}">
+          <header class="section-head">
+            <h2>${esc(cat.name)}</h2>
+            <span class="section-count">${items.length} çeşit</span>
+          </header>
+          <ul class="item-list">${rows}</ul>
+        </section>`;
+    }).join("");
+
+    if (!total) {
+      menuEl.innerHTML = state.query
+        ? `<div class="empty"><i class="fa-solid fa-magnifying-glass"></i><h3>Sonuç bulunamadı</h3><p>“${esc(state.query)}” için eşleşen ürün yok. Farklı bir kelime deneyin.</p></div>`
+        : `<div class="empty"><i class="fa-solid fa-mug-hot"></i><h3>Menü hazırlanıyor</h3><p>Bu şubenin menüsü yakında burada olacak.</p></div>`;
+      return;
+    }
+
+    menuEl.innerHTML = html;
+    menuEl.querySelectorAll(".item[data-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = state.products.find(x => String(x.id) === btn.dataset.id);
+        if (p) openProduct(p);
+      });
+    });
+    setupScrollSpy();
+  }
+
+  // ---------------- Arama ----------------
+  function setupSearch() {
+    const input = $("#search-input");
+    const clear = $("#search-clear");
+    let t = null;
+    input.addEventListener("input", () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        state.query = input.value.trim();
+        document.body.classList.toggle("is-searching", !!state.query);
+        renderMenu();
+        scrollMenuIntoView();
+      }, 120);
+    });
+    input.addEventListener("keydown", e => { if (e.key === "Enter") input.blur(); });
+    clear.addEventListener("click", () => { clearSearch(); input.focus(); });
+  }
+
+  // Arama sonuçları yapışkan çubuğun altında kalmasın
+  function scrollMenuIntoView() {
+    const menuTop = $("#menu").getBoundingClientRect().top + window.scrollY;
+    const target = menuTop - $("#sticky-bar").offsetHeight;
+    if (window.scrollY > target) window.scrollTo({ top: target });
+  }
+
+  function clearSearch() {
+    const input = $("#search-input");
+    input.value = "";
+    state.query = "";
+    document.body.classList.remove("is-searching");
+    renderMenu();
+  }
+
+  // ---------------- Alt sayfalar ----------------
+  let lastFocus = null;
+  function setupSheets() {
+    document.querySelectorAll(".sheet").forEach(sheet => {
+      sheet.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", () => closeSheet(sheet)));
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") document.querySelectorAll(".sheet.is-open").forEach(closeSheet);
+    });
+    $("#info-btn").addEventListener("click", openInfo);
+    $("#qr-btn").addEventListener("click", openQr);
+  }
+
+  function openSheet(sheet) {
+    lastFocus = document.activeElement;
+    sheet.hidden = false;
+    document.body.classList.add("sheet-open");
+    requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add("is-open")));
+    const closeBtn = sheet.querySelector(".sheet-close");
+    if (closeBtn) setTimeout(() => closeBtn.focus({ preventScroll: true }), 50);
+  }
+
+  function closeSheet(sheet) {
+    sheet.classList.remove("is-open");
+    document.body.classList.remove("sheet-open");
+    setTimeout(() => { sheet.hidden = true; }, 280);
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  function openProduct(p) {
+    const full = p.image || "";
+    const thumb = S.thumbFor(full);
+    $("#product-sheet-body").innerHTML = `
+      <div class="pd-media" style="${thumb ? `background-image:url('${esc(thumb)}')` : ""}">
+        ${full ? `<img src="${esc(full)}" alt="${esc(p.name)}" width="800" height="800" decoding="async" onload="this.classList.add('is-loaded')">` : ""}
+      </div>
+      <div class="pd-body">
+        ${p.tag ? `<span class="item-tag">${esc(p.tag)}</span>` : ""}
+        <h2 class="pd-name" id="product-sheet-title">${esc(p.name)}</h2>
+        ${p.description ? `<p class="pd-desc">${esc(p.description)}</p>` : ""}
+        <div class="pd-foot">
+          <span class="pd-price-label">Fiyat</span>
+          <span class="pd-price">${esc(S.formatPrice(p.price))}</span>
+        </div>
+      </div>`;
+    openSheet($("#product-sheet"));
+  }
+
+  function openInfo() {
+    const rows = [];
+    if (branch.addressLines && branch.addressLines.length) {
+      rows.push(`<div class="info-row"><i class="fa-solid fa-location-dot"></i><div><strong>Adres</strong><p>${branch.addressLines.map(esc).join("<br>")}</p></div></div>`);
+    }
+    if (branch.phoneIntl) {
+      rows.push(`<a class="info-row" href="tel:+${esc(branch.phoneIntl)}"><i class="fa-solid fa-phone"></i><div><strong>Telefon</strong><p>${esc(branch.phoneDisplay || "+" + branch.phoneIntl)}</p></div><i class="fa-solid fa-chevron-right info-go"></i></a>`);
+      rows.push(`<a class="info-row" href="https://wa.me/${esc(branch.phoneIntl)}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i><div><strong>WhatsApp</strong><p>Hızlı mesaj ve sipariş</p></div><i class="fa-solid fa-chevron-right info-go"></i></a>`);
+    }
+    if (branch.instagram) {
+      rows.push(`<a class="info-row" href="https://instagram.com/${encodeURIComponent(branch.instagram)}" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i><div><strong>Instagram</strong><p>@${esc(branch.instagram)}</p></div><i class="fa-solid fa-chevron-right info-go"></i></a>`);
+    }
+    const mapBtn = branch.mapsUrl ? `<a class="btn-primary" href="${esc(branch.mapsUrl)}" target="_blank" rel="noopener"><i class="fa-solid fa-diamond-turn-right"></i> Haritada Aç</a>` : "";
+    $("#info-sheet-body").innerHTML = `<div class="info-list">${rows.join("")}</div>${mapBtn}`;
+    openSheet($("#info-sheet"));
+  }
+
+  function openQr() {
+    const url = S.branchUrl(branchId);
+    const color = getComputedStyle(document.documentElement).getPropertyValue("--qr-color").trim().replace("#", "") || "241610";
+    const qr = (size) => `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=10&color=${color}&data=${encodeURIComponent(url)}`;
+    $("#qr-sheet-body").innerHTML = `
+      <div class="qr-card">
+        <img src="${qr(240)}" alt="${esc(branch.name)} menü QR kodu" width="240" height="240">
+        <p class="qr-url">${esc(url.replace(/^https?:\/\//, ""))}</p>
+      </div>
+      <p class="sheet-text">Bu kod <strong>${esc(branch.name)}</strong> menüsünü açar. Masalara ve vitrine yerleştirebilirsiniz.</p>
+      <div class="sheet-actions">
+        <a class="btn-primary" href="${qr(1000)}" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> Baskı için indir</a>
+        ${navigator.share ? `<button type="button" class="btn-ghost" id="share-btn"><i class="fa-solid fa-share-nodes"></i> Paylaş</button>` : ""}
+      </div>`;
+    const share = $("#share-btn");
+    if (share) share.addEventListener("click", () => navigator.share({ title: branch.name + " · Menü", url }).catch(() => {}));
+    openSheet($("#qr-sheet"));
+  }
+})();
