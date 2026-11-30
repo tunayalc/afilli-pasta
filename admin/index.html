@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap">
 
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="../style.css?v=20261130b">
+  <link rel="stylesheet" href="../style.css?v=20261130c">
   
   <!-- Custom Favicon -->
   <link rel="icon" type="image/png" href="../images/brand/favicon-48.png">
@@ -82,6 +82,9 @@
         </button>
         <button class="admin-btn-primary" id="btn-add-category" style="background-color: var(--text-dark) !important; color: var(--card-bg) !important; border-color: var(--text-dark) !important;">
           <i class="fa-solid fa-folder-plus"></i> Kategori Ekle
+        </button>
+        <button class="admin-btn-outline" id="btn-qr" type="button" title="Şubelerin QR kodları">
+          <i class="fa-solid fa-qrcode"></i> QR Kodları
         </button>
         <button class="admin-btn-outline" id="btn-logout" title="Güvenli Çıkış">
           <i class="fa-solid fa-right-from-bracket"></i> Çıkış
@@ -218,6 +221,18 @@
     </div>
   </div>
 
+  <!-- QR Kodları Modal -->
+  <div class="modal-overlay" id="qr-modal" aria-hidden="true">
+    <div class="admin-modal-content qr-modal-content">
+      <button class="close-modal-btn" id="close-qr-modal" aria-label="Kapat">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <h2 class="modal-title">QR Kodları</h2>
+      <p class="qr-modal-note">Her şubenin QR'ı yalnızca kendi menüsünü açar. Baskı kartı A5/A6 için, sade QR masa sticker'ı için.</p>
+      <div class="qr-grid" id="qr-grid"></div>
+    </div>
+  </div>
+
   <!-- Add Category Modal -->
   <div class="modal-overlay" id="category-modal" aria-hidden="true">
     <div class="admin-modal-content" style="max-width: 400px; border-left: 6px solid var(--accent-gold) !important;">
@@ -257,6 +272,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 
   <!-- Admin Script Logic -->
-  <script src="../admin.js?v=20261130"></script>
+  <script src="../admin.js?v=20261130c"></script>
 </body>
 </html>

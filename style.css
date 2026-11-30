@@ -1775,3 +1775,21 @@ mark {
   .admin-body .form-row { flex-direction: column; gap: 0 !important; }
   .admin-body .mode-banner .admin-btn-primary { width: 100% !important; justify-content: center; }
 }
+
+/* ==================== PANEL: QR KODLARI ==================== */
+.admin-body .qr-modal-content { max-width: 760px !important; width: calc(100% - 24px) !important; max-height: 92vh; overflow-y: auto; }
+.qr-modal-note { color: var(--text-muted) !important; font-size: 0.9rem; margin: -6px 0 18px; text-align: center; }
+.qr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.qr-item {
+  border: 1px solid var(--admin-line, #E6DACA);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  background: #fff;
+}
+.qr-preview { display: block; border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
+.qr-preview img { width: 100%; height: auto; display: block; aspect-ratio: 1240 / 1754; object-fit: cover; }
+.qr-item h3 { font-family: "Fraunces", Georgia, serif !important; font-weight: 600 !important; font-size: 1.1rem; margin: 0 0 2px; }
+.qr-url { font-size: 0.82rem; color: var(--text-muted) !important; margin: 0 0 12px; }
+.qr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qr-actions a { text-decoration: none; display: inline-flex !important; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px !important; font-size: 0.85rem !important; }
