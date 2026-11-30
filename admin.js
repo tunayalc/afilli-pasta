@@ -594,16 +594,14 @@ async function handleImageSelect(e) {
 function openQrModal() {
   const grid = document.getElementById("qr-grid");
   grid.innerHTML = Object.values(BRANCHES).map(b => {
-    const url = S.branchUrl(b.id);
-    const card = `../qr/${b.id}-qr.png`;
-    const plain = `../qr/${b.id}-qr-sade.png`;
+    const card = `../qr/${b.id}-qr.png?v=2`;
+    const plain = `../qr/${b.id}-qr-sade.png?v=2`;
     return `
       <div class="qr-item">
         <a href="${esc(card)}" target="_blank" rel="noopener" class="qr-preview" title="Büyük aç">
           <img src="${esc(card)}" alt="${esc(b.name)} QR kartı" loading="lazy">
         </a>
         <h3>${esc(b.name)}</h3>
-        <p class="qr-url">${esc(url.replace(/^https?:\/\//, ""))}</p>
         <div class="qr-actions">
           <a class="admin-btn-primary" href="${esc(card)}" download="${esc(b.id)}-qr-kart.png"><i class="fa-solid fa-download"></i> Baskı kartı</a>
           <a class="admin-btn-outline" href="${esc(plain)}" download="${esc(b.id)}-qr.png"><i class="fa-solid fa-qrcode"></i> Sade QR</a>

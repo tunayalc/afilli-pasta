@@ -417,7 +417,6 @@
     $("#qr-sheet-body").innerHTML = `
       <div class="qr-card">
         <img src="${qr(240)}" alt="${esc(branch.name)} menü QR kodu" width="240" height="240">
-        <p class="qr-url">${esc(url.replace(/^https?:\/\//, ""))}</p>
       </div>
       <p class="sheet-text">Bu kod <strong>${esc(branch.name)}</strong> menüsünü açar. Masalara ve vitrine yerleştirebilirsiniz.</p>
       <div class="sheet-actions">
